@@ -1519,29 +1519,14 @@
     const modeModification =
       params.get("mode") === "modifier";
 
-    // 🟩 ADRESSE — COMPATIBILITÉ AVEC LES FICHES EXISTANTES
-    // 🟢 Ces nouveaux champs concernent pour l'instant la création.
-    // 🟢 En modification HEB, conserver le parcours historique.
-    const champsAdresseCreation = [
-      "address_line",
-      "postal_code",
-      "city",
-    ];
-
+    // 🟩 ZZZ_ADRESSE_MODIFICATION_HEB_20261205
+    // 🟢 Les trois champs restent visibles en modification HEB.
+    // 🟢 Facultatifs pour les fiches historiques sans adresse ;
+    // 🟢 si une adresse est renseignée, elle doit être complète.
     if (modeModification) {
-      for (const id of champsAdresseCreation) {
+      for (const id of ["address_line", "postal_code", "city"]) {
         const champ = document.getElementById(id);
-        if (!champ) continue;
-
-        // 🟢 Ne pas imposer de nouvelles données aux anciennes fiches.
-        champ.required = false;
-
-        // 🟢 Masquer seulement le bloc de ce champ.
-        const bloc = champ.closest(".field");
-        if (bloc) {
-          bloc.hidden = true;
-          bloc.style.display = "none";
-        }
+        if (champ) champ.required = false;
       }
     }
 
@@ -1611,6 +1596,10 @@
         type: fiche.type ?? "",
         contact_email: fiche.contact_email ?? "",
         source_url: fiche.source_url ?? "",
+        // 🟩 Préremplir l'adresse récupérée par le service HEB.
+        address_line: fiche.address_line ?? "",
+        postal_code: fiche.postal_code ?? "",
+        city: fiche.city ?? "",
         latitude: fiche.latitude ?? "",
         longitude: fiche.longitude ?? "",
         comment: fiche.comment ?? "",
@@ -2116,11 +2105,36 @@
         type: lire("type"),
         contact_email: lire("contact_email"),
         source_url: lire("source_url"),
+        // 🟩 Envoyer l'adresse dans la même demande de modification.
+        address_line: lire("address_line"),
+        postal_code: lire("postal_code"),
+        city: lire("city"),
         latitude: Number(valeurLatitude),
         longitude: Number(valeurLongitude),
         comment: lire("comment"),
         amenities: [...new Set([...autres, ...coches])],
       };
+
+      // 🟩 Adresse facultative uniquement pour une fiche historique.
+      // 🟢 Une saisie partielle serait impossible à vérifier.
+      const adresseSaisie = [
+        changes.address_line,
+        changes.postal_code,
+        changes.city,
+      ];
+      if (
+        adresseSaisie.some(Boolean) &&
+        (
+          adresseSaisie.some((valeur) => !valeur) ||
+          !/^\d{5}$/.test(changes.postal_code)
+        )
+      ) {
+        setMessage(
+          "error",
+          "Renseignez l'adresse, le code postal à 5 chiffres et la commune."
+        );
+        return;
+      }
 
       if (
         !valeurLatitude ||
