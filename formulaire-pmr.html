@@ -1091,7 +1091,7 @@
       <form id="pmrForm">
         <div class="grid">
           <div class="field full">
-            <label for="title">Nom de l’établissement *</label>
+            <label for="title">Nom officiel de l’établissement *</label>
             <input
               id="title"
               name="title"
@@ -1101,6 +1101,13 @@
               autocomplete="organization"
               placeholder="Ex : Camping du Lac"
             />
+            <!-- 🟩 Règle anti-doublon : information au professionnel. -->
+            <div class="hint">
+              <!-- 🟢 Une fiche par établissement et par adresse. -->
+              Une seule fiche par établissement et par adresse,
+              même si plusieurs logements sont proposés.
+              Indiquez les différentes offres dans la description.
+            </div>
           </div>
 
           <div class="type-rating-email-row">
@@ -1149,6 +1156,53 @@
               Google, Pages Jaunes, office de tourisme, réseau de camping, etc.
               Le lien doit commencer par https://
             </div>
+          </div>
+
+          <!-- 🟩 ADRESSE DE L'ÉTABLISSEMENT — CRÉATION PMR -->
+          <!-- 🟢 Utilisée pour contrôler les coordonnées GPS. -->
+          <div class="field full">
+            <label for="address_line">Adresse de l’établissement *</label>
+            <input
+              id="address_line"
+              name="address_line"
+              type="text"
+              maxlength="180"
+              autocomplete="street-address"
+              required
+              placeholder="Ex : 1 ter impasse des Vergers"
+            />
+            <div class="hint">
+              Indiquez la rue et le numéro, ou le lieu-dit exact.
+              Cette adresse permettra de vérifier la position GPS.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="postal_code">Code postal *</label>
+            <input
+              id="postal_code"
+              name="postal_code"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{5}"
+              maxlength="5"
+              autocomplete="postal-code"
+              required
+              placeholder="Ex : 85360"
+            />
+          </div>
+
+          <div class="field">
+            <label for="city">Commune *</label>
+            <input
+              id="city"
+              name="city"
+              type="text"
+              maxlength="100"
+              autocomplete="address-level2"
+              required
+              placeholder="Ex : La Tranche-sur-Mer"
+            />
           </div>
 
           <div class="field">
@@ -1464,6 +1518,32 @@
     // 🟢 Le mode création existant reste inchangé.
     const modeModification =
       params.get("mode") === "modifier";
+
+    // 🟩 ADRESSE — COMPATIBILITÉ AVEC LES FICHES EXISTANTES
+    // 🟢 Ces nouveaux champs concernent pour l'instant la création.
+    // 🟢 En modification HEB, conserver le parcours historique.
+    const champsAdresseCreation = [
+      "address_line",
+      "postal_code",
+      "city",
+    ];
+
+    if (modeModification) {
+      for (const id of champsAdresseCreation) {
+        const champ = document.getElementById(id);
+        if (!champ) continue;
+
+        // 🟢 Ne pas imposer de nouvelles données aux anciennes fiches.
+        champ.required = false;
+
+        // 🟢 Masquer seulement le bloc de ce champ.
+        const bloc = champ.closest(".field");
+        if (bloc) {
+          bloc.hidden = true;
+          bloc.style.display = "none";
+        }
+      }
+    }
 
     const URL_LECTURE_PMR =
       "https://zentyfamwemsyeqcbwle.supabase.co/functions/v1/" +
