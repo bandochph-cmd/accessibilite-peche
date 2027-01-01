@@ -2,6 +2,8 @@
 <!doctype html>
 <html lang="fr">
 <head>
+
+
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
@@ -950,6 +952,130 @@
   }
 
 </style>
+
+<style id="zzz-wheelchair-style">
+#zzzWheel {
+  min-width:0;
+  margin:8px 0;
+  padding:18px;
+  border:1px solid #bdd7e5;
+  border-radius:16px;
+  background:#f6fbff;
+  color:#18374d;
+}
+#zzzWheel legend {
+  font-size:17px;
+  font-weight:700;
+  padding:0 6px;
+  color:#124d79;
+}
+#zzzWheel [hidden] {display:none!important}
+#zzzWheel .choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:14px 0;
+}
+#zzzWheel .choice {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:14px 6px;
+  border:2px solid #d5e0e7;
+  background:white;
+  border-radius:14px;
+  cursor:pointer;
+  text-align:center;
+}
+#zzzWheel .choice img {
+  width:70px;
+  height:70px;
+  object-fit:contain;
+}
+#zzzWheel input[type=radio],
+#zzzWheel input[type=checkbox] {
+  width:21px;
+  height:21px;
+  flex-shrink:0;
+  margin:0;
+  padding:0;
+  accent-color:#166ca6;
+}
+#zzzWheel .yes:has(input:checked) {
+  background:#edf9ef;
+  border-color:#248044;
+}
+#zzzWheel .no:has(input:checked) {
+  background:#fff1f1;
+  border-color:#be3232;
+}
+#zzzWheel .choice:focus-within {
+  outline:3px solid #225fa5;
+  outline-offset:3px;
+}
+#zzzWheel .criterion {
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:13px;
+  margin:8px 0;
+  border:1px solid #d9e3ea;
+  border-radius:10px;
+  background:white;
+  font-weight:500;
+  cursor:pointer;
+  line-height:1.45;
+}
+#zzzWheel details {
+  margin-top:14px;
+  padding:12px;
+  background:white;
+  border-radius:12px;
+}
+#zzzWheel summary {
+  color:#145c8c;
+  cursor:pointer;
+  font-weight:700;
+}
+#zzzWheel .plans {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+#zzzWheel figure {
+  margin:12px 0;
+  text-align:center;
+}
+#zzzWheel svg {
+  display:block;
+  width:100%;
+  height:auto;
+}
+#zzzWheel textarea {
+  width:100%;
+  min-height:110px;
+  box-sizing:border-box;
+  resize:vertical;
+}
+#zzzWheel .note {
+  font-size:14px;
+  line-height:1.5;
+  color:#42596b;
+}
+#zzzWheel .problem {
+  color:#a32525;
+  font-weight:600;
+}
+@media(max-width:600px){
+  #zzzWheel {padding:12px}
+  #zzzWheel .plans {grid-template-columns:1fr}
+  #zzzWheel .choice {font-size:14px}
+  #zzzWheel .choice img {width:56px;height:56px}
+}
+</style>
+
 </head>
 
 <body>
@@ -1022,14 +1148,14 @@
     </div>
     <section class="hero">
       <div class="hero-title-line">
-        <h1>Référencer gratuitement votre hébergement <span class="hero-title-pmr">PMR</span></h1>
+        <h1>Référencer gratuitement votre hébergement</h1>
       </div>
 
       <div class="hero-intro-row" aria-label="Présentation du formulaire">
         <span class="hero-side-icon hero-side-icon-left" aria-hidden="true"></span>
 
         <p>
-          Ce formulaire permet de proposer un hébergement accessible PMR (camping, hôtel, gîte ou chambre d’hôtes)
+          Ce formulaire permet de proposer un hébergement (camping, hôtel, gîte ou chambre d’hôtes) et de préciser ses conditions d’accessibilité
           afin qu’il soit vérifié avant publication dans&nbsp;l’application.
           <br>
           <span class="hero-intro-note">
@@ -1261,7 +1387,124 @@
           </div>
 
           <!-- 🟩 ZZZ_FORMULAIRE_PMR_5_PHOTOS_AMENITIES_20261113 -->
-          <!-- 🟩 Aménagements disponibles -->
+          
+<fieldset id="zzzWheel" class="field full">
+<legend>Accessibilité en fauteuil roulant *</legend>
+<div class="note">
+Seuls les hébergements accessibles en fauteuil roulant
+peuvent être référencés dans Accessibilité Pêche.
+</div>
+<div id="zzzYesPanel">
+<strong>Les cinq critères suivants sont obligatoires.</strong>
+<p class="note">
+Vérifiez les dimensions réelles et cochez uniquement
+les critères effectivement respectés.
+</p>
+<label class="criterion">
+        <input type="checkbox" id="zzzCrit0" required aria-describedby="zzzWheelError">
+        <span>Le cheminement extérieur jusqu’à l’hébergement est accessible en fauteuil roulant.</span></label><label class="criterion">
+        <input type="checkbox" id="zzzCrit1" required aria-describedby="zzzWheelError">
+        <span>Le passage utile réel des portes est de 83 cm minimum.</span></label><label class="criterion">
+        <input type="checkbox" id="zzzCrit2" required aria-describedby="zzzWheelError">
+        <span>Un passage libre d’au moins 83 cm est disponible entre le lit et le mur ou les meubles pour permettre le transfert.</span></label><label class="criterion">
+        <input type="checkbox" id="zzzCrit3" required aria-describedby="zzzWheelError">
+        <span>Les sanitaires sont accessibles et disposent d’un espace permettant le transfert.</span></label><label class="criterion">
+        <input type="checkbox" id="zzzCrit4" required aria-describedby="zzzWheelError">
+        <span>Un espace de rotation de 1,50 m de diamètre est disponible.</span></label>
+
+<p id="zzzProgress" aria-live="polite"></p>
+
+<details id="zzzPlans">
+<summary>Voir les exemples de chambre et de sanitaires</summary>
+<div class="plans">
+
+<figure>
+<figcaption><strong>Exemple de chambre</strong></figcaption>
+<svg viewBox="0 0 320 285" role="img"
+ aria-label="Chambre avec passages de 90 cm sur les côtés,
+ 120 cm au pied du lit et rotation de 150 cm">
+<rect x="10" y="12" width="300" height="255" rx="3"
+ fill="#fff" stroke="#36556c" stroke-width="3"/>
+<rect x="98" y="15" width="124" height="150" rx="5"
+ fill="#dbeefe" stroke="#38648a" stroke-width="2"/>
+<rect x="107" y="23" width="47" height="27" rx="5"
+ fill="white" stroke="#719bb7"/>
+<rect x="166" y="23" width="47" height="27" rx="5"
+ fill="white" stroke="#719bb7"/>
+<g font-family="Arial" font-size="13" text-anchor="middle">
+<text x="160" y="103" fill="#244f71">Lit</text>
+<g stroke="#b42850" stroke-width="2">
+<path d="M15 88H93 M15 83V93 M93 83V93"/>
+<path d="M227 88H305 M227 83V93 M305 83V93"/>
+<path d="M125 169V262 M120 169H130 M120 262H130"/>
+</g>
+<g fill="#a12449">
+<text x="54" y="78">90 cm</text>
+<text x="266" y="78">90 cm</text>
+<text x="91" y="218">120 cm</text>
+</g>
+<circle cx="245" cy="207" r="55" fill="#159968"
+ fill-opacity=".08" stroke="#17805b"
+ stroke-dasharray="5 4" stroke-width="2"/>
+<text x="245" y="211" fill="#176945">Ø 150 cm</text>
+</g>
+<path d="M25 267H83" stroke="white" stroke-width="5"/>
+<path d="M25 267V209 M25 209Q83 209 83 267"
+ fill="none" stroke="#57758a"/>
+</svg>
+</figure>
+
+
+<figure>
+<figcaption><strong>Exemple de sanitaires</strong></figcaption>
+<svg viewBox="0 0 320 285" role="img"
+ aria-label="Sanitaires avec espace de transfert de 80 par
+ 130 cm, porte de 90 cm et rotation de 150 cm">
+<rect x="10" y="12" width="300" height="255"
+ fill="#fff" stroke="#36556c" stroke-width="3"/>
+<rect x="22" y="20" width="94" height="89"
+ fill="#dfedf9" stroke="#5b89ab"/>
+<path d="M22 20L116 109 M116 20L22 109"
+ stroke="#a9c5d8"/>
+<rect x="246" y="23" width="49" height="78" rx="20"
+ fill="#ebf2f6" stroke="#506f85" stroke-width="2"/>
+<rect x="246" y="19" width="49" height="23"
+ fill="#e0eaf0" stroke="#506f85"/>
+<rect x="157" y="20" width="80" height="130"
+ fill="#e1f4e9" stroke="#17805b"
+ stroke-dasharray="5 3" stroke-width="2"/>
+<circle cx="99" cy="188" r="71"
+ fill="#208261" fill-opacity=".06"
+ stroke="#17805b" stroke-dasharray="5 4" stroke-width="2"/>
+<g font-family="Arial" font-size="13" text-anchor="middle">
+<text x="69" y="68" fill="#244f71">Douche</text>
+<text x="270" y="69" fill="#244f71">WC</text>
+<text x="197" y="76" fill="#176945">Transfert</text>
+<text x="197" y="96" fill="#176945">80 × 130</text>
+<text x="197" y="113" fill="#176945">cm</text>
+<text x="99" y="192" fill="#176945">Ø 150 cm</text>
+<text x="247" y="249" fill="#a12449">Porte 90 cm</text>
+</g>
+<path d="M202 267H292" stroke="white" stroke-width="5"/>
+<path d="M202 267V177 M202 177Q292 177 292 267"
+ fill="none" stroke="#57758a"/>
+</svg>
+</figure>
+
+</div>
+<p class="note">
+Schémas indicatifs, non à l’échelle.
+Ces exemples illustrent les espaces de circulation et
+de transfert. Ils ne constituent pas une certification
+de conformité réglementaire.
+</p>
+</details>
+</div>
+
+<div id="zzzWheelError" class="problem" role="alert"></div>
+</fieldset>
+
+<!-- 🟩 Aménagements disponibles -->
           <div class="field full">
             <label>Aménagements disponibles</label>
 
@@ -1378,7 +1621,7 @@
           <div class="field full">
             <label class="checkbox">
               <input id="pmr_confirmed" name="pmr_confirmed" type="checkbox" required />
-              <span>Je confirme que l’établissement dispose d’un accès ou d’un hébergement adapté PMR.</span>
+              <span>Je confirme l’exactitude des informations fournies concernant l’accessibilité de mon établissement.</span>
             </label>
           </div>
 
@@ -1571,7 +1814,7 @@
       const titre = document.querySelector(".hero h1");
 
       if (titre) {
-        titre.textContent = "Modifier mon hébergement PMR";
+        titre.textContent = "Modifier mon hébergement";
       }
 
       const introduction = document.querySelector(".hero p");
@@ -2001,6 +2244,24 @@
         // 🟢 Les données viennent du serveur Supabase.
         remplirFormulaireOriginal(data.establishment);
 
+        // 🟩 ZZZ V3.1 — Restauration après chargement de la fiche.
+        if (
+          !Object.prototype.hasOwnProperty.call(
+            data.establishment,
+            "wheelchair_declaration"
+          )
+        ) {
+          throw new Error(
+            "Les informations d’accessibilité sont indisponibles. " +
+            "Veuillez réessayer."
+          );
+        }
+
+        window.zzzWheelV16.restoreOwnerDeclaration(
+          data.establishment.wheelchair_declaration
+        );
+
+
         // 🟢 Le code ne figure jamais dans l'URL.
         codeEnMemoire = code;
         gateInput.value = "";
@@ -2210,6 +2471,8 @@
           // 🟢 Laisser le navigateur définir le multipart boundary.
           const contenu = new FormData();
           contenu.set("referenceCode", codeEnMemoire);
+          // 🟩 Déclaration fauteuil — modification avec photos.
+          window.zzzAddWheelchairToForm(contenu);
           contenu.set("changes", JSON.stringify(changes));
           contenu.set("pmr_confirmed", "true");
           contenu.set("publication_consent", "true");
@@ -2234,6 +2497,8 @@
             referenceCode: codeEnMemoire,
             changes,
             delete_photos: suppressionsPhotos,
+            wheelchair_declaration:
+              window.zzzReadWheelchairDeclaration(),
             pmr_confirmed: true,
             publication_consent: true,
           });
@@ -2391,6 +2656,8 @@
 
       try {
         const formData = new FormData(form);
+        // 🟩 Déclaration fauteuil — création.
+        window.zzzAddWheelchairToForm(formData);
 
         // 🟢 Les checkboxes doivent être explicites côté serveur.
         formData.set(
@@ -2499,5 +2766,181 @@
       }
     });
   </script>
+
+<script id="zzzWheelLogic">
+
+(function(){
+  "use strict";
+
+  const get=id=>document.getElementById(id);
+  const form=get("pmrForm");
+  const confirm=get("pmr_confirmed");
+  const consent=get("publication_consent");
+  const error=get("zzzWheelError");
+  const progress=get("zzzProgress");
+  const plans=get("zzzPlans");
+  const criteria=Array.from(
+    {length:5},(_,i)=>get("zzzCrit"+i)
+  );
+
+  const message="Un ou plusieurs critères obligatoires d’accessibilité en fauteuil roulant ne sont pas confirmés. Pour pouvoir référencer votre hébergement, les cinq critères doivent être respectés et cochés.";
+
+  function complete(){
+    return criteria.length===5 &&
+      criteria.every(c=>c.checked===true);
+  }
+
+  function update(){
+    const count=criteria.filter(c=>c.checked).length;
+
+    progress.textContent=count+" / 5 critères confirmés";
+    progress.style.fontWeight="bold";
+    progress.style.color=count===5?"#177345":"#155b88";
+
+    for(const c of criteria){
+      c.required=true;
+      c.disabled=false;
+      c.setCustomValidity(c.checked?"":message);
+      c.removeAttribute("aria-invalid");
+      const label=c.closest("label");
+      if(label){
+        label.style.outline="";
+        label.style.backgroundColor="";
+      }
+    }
+
+    error.textContent="";
+    error.hidden=true;
+  }
+
+  function showError(){
+    error.hidden=false;
+    error.textContent="Référencement impossible. "+message;
+
+    for(const c of criteria){
+      if(!c.checked){
+        c.setAttribute("aria-invalid","true");
+        const label=c.closest("label");
+        if(label){
+          label.style.outline="2px solid #bd3030";
+          label.style.backgroundColor="#fff1f1";
+        }
+      }
+    }
+  }
+
+  function validate(){
+    if(!complete()) return message;
+    if(!confirm.checked){
+      return "Confirmez l’exactitude de votre déclaration.";
+    }
+    return "";
+  }
+
+  function declaration(){
+    if(validate()) return null;
+
+    return {
+      version:1,
+      declared_accessible:true,
+      criteria:criteria.map(c=>c.checked),
+      difficulties:null,
+      confirmed:true
+    };
+  }
+
+  function restoreOwnerDeclaration(value){
+    const valid=!!value &&
+      value.declared_accessible===true &&
+      Array.isArray(value.criteria) &&
+      value.criteria.length===5 &&
+      value.criteria.every(v=>v===true);
+
+    criteria.forEach(c=>c.checked=valid);
+
+    confirm.checked=false;
+    consent.checked=false;
+    plans.open=false;
+
+    update();
+  }
+
+  criteria.forEach(c=>{
+    c.addEventListener("change",()=>{
+      confirm.checked=false;
+      update();
+    });
+
+    c.addEventListener("invalid",()=>{
+      if(!complete()) showError();
+    });
+  });
+
+  document.addEventListener("submit",event=>{
+    if(event.target!==form) return;
+
+    if(!complete()){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showError();
+      const first=criteria.find(c=>!c.checked);
+      if(first) first.focus();
+    }
+  },true);
+
+  form.addEventListener("reset",()=>{
+    queueMicrotask(update);
+  });
+
+  window.zzzWheelV16={
+    validate,
+    declaration,
+    update,
+    restoreOwnerDeclaration
+  };
+
+  update();
+})();
+
+</script>
+
+
+<script id="zzzWheelTransport">
+window.zzzReadWheelchairDeclaration = function(){
+  const api=window.zzzWheelV16;
+
+  if(!api){
+    throw new Error("Module accessibilité indisponible.");
+  }
+
+  const error=api.validate();
+
+  if(error){
+    throw new Error(error);
+  }
+
+  const declaration=api.declaration();
+
+  if(!declaration){
+    throw new Error("Déclaration d’accessibilité incomplète.");
+  }
+
+  return declaration;
+};
+
+window.zzzAddWheelchairToForm = function(formData){
+  const declaration=window.zzzReadWheelchairDeclaration();
+
+  formData.delete("zzzWheelChoice");
+
+  formData.set(
+    "wheelchair_declaration",
+    JSON.stringify(declaration)
+  );
+
+  return formData;
+};
+</script>
+
 </body>
 </html>
