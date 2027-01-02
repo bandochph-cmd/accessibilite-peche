@@ -2593,6 +2593,8 @@ de conformité réglementaire.
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearMessage();
+      // Controle adresse et GPS commun.
+      if (!(await window.zzzVerifyAddressGpsV1(form))) return;
 
       // 🟩 Modification : ne jamais appeler la création.
       if (modeModification) {
@@ -2953,5 +2955,432 @@ window.zzzAddWheelchairToForm = function(formData){
 };
 </script>
 
+
+
+<style id="zzzGpsStyleV1">
+.zzz-gps-invalid-v1 {
+  border: 2px solid #c62828 !important;
+  background-color: #fff1f1 !important;
+  outline: 1px solid #c62828 !important;
+}
+.zzz-gps-note-v1 {
+  margin: 7px 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: #155b88;
+  background: #edf7ff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.zzz-gps-note-v1[hidden] {
+  display: none !important;
+}
+.zzz-gps-message-error-v1 {
+  color: #b71c1c;
+  background: #fff0f0;
+  border: 1px solid #ef9a9a;
+}
+</style>
+
+<script>
+
+/* ZZZ_GPS_HTTPS_V1 */
+(function () {
+  "use strict";
+
+  // 🟢 PARAMETRES MODIFIABLES
+  const tolerance = 500;
+  const minScore = 0.80;
+  const timeoutMs = 8000;
+
+  const endpoint =
+    "https://data.geopf.fr/geocodage/search/";
+
+  const errorMessage =
+    "Veuillez vérifier vos coordonnées GPS. " +
+    "Elles ne correspondent pas à l’adresse renseignée.";
+
+  const ids = [
+    "address_line",
+    "postal_code",
+    "city",
+    "latitude",
+    "longitude"
+  ];
+
+  const state = new WeakMap();
+
+  function normaliser(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function radians(value) {
+    return value * Math.PI / 180;
+  }
+
+  // 🟢 Distance géographique réelle en mètres.
+  function distance(lat1, lon1, lat2, lon2) {
+    const dLat = radians(lat2 - lat1);
+    const dLon = radians(lon2 - lon1);
+
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(radians(lat1)) *
+      Math.cos(radians(lat2)) *
+      Math.sin(dLon / 2) ** 2;
+
+    return 6371000 * 2 *
+      Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
+  }
+
+  function coordonneesValides(lat, lon) {
+    return Number.isFinite(lat) &&
+      Number.isFinite(lon) &&
+      Math.abs(lat) <= 90 &&
+      Math.abs(lon) <= 180;
+  }
+
+  function selectionAdresse(features, adresse, cp, ville) {
+    if (!Array.isArray(features)) return null;
+
+    // 🟢 Refuser les résultats trop imprécis :
+    // commune seule, rue seule, code postal différent.
+    const fiables = features.filter(feature => {
+      const p = feature.properties || {};
+      const g = feature.geometry || {};
+      const c = g.coordinates;
+
+      return p.type === "housenumber" &&
+        Number(p.score) >= minScore &&
+        String(p.postcode || "") === cp &&
+        normaliser(p.city) === normaliser(ville) &&
+        normaliser(p.name) === normaliser(adresse) &&
+        g.type === "Point" &&
+        Array.isArray(c) &&
+        typeof c[0] === "number" &&
+        typeof c[1] === "number" &&
+        coordonneesValides(c[1], c[0]);
+    });
+
+    fiables.sort(
+      (a, b) => Number(b.properties.score) -
+                Number(a.properties.score)
+    );
+
+    if (!fiables.length) return null;
+
+    const c = fiables[0].geometry.coordinates;
+
+    // 🟢 Plusieurs positions incompatibles :
+    // ne pas produire de faux blocage.
+    for (const autre of fiables.slice(1)) {
+      const d = autre.geometry.coordinates;
+
+      if (distance(c[1], c[0], d[1], d[0]) > tolerance) {
+        return null;
+      }
+    }
+
+    return {lat: c[1], lon: c[0]};
+  }
+
+  function champsIncorrects(lat, lon, reference) {
+    const ecart = distance(
+      lat, lon, reference.lat, reference.lon
+    );
+
+    if (ecart <= tolerance) return [];
+
+    const erreurs = [];
+
+    if (distance(
+      lat, reference.lon,
+      reference.lat, reference.lon
+    ) > tolerance) {
+      erreurs.push("latitude");
+    }
+
+    if (distance(
+      reference.lat, lon,
+      reference.lat, reference.lon
+    ) > tolerance) {
+      erreurs.push("longitude");
+    }
+
+    // 🟢 Écart diagonal : impossible d'attribuer
+    // l'erreur à un seul des deux champs.
+    if (!erreurs.length) {
+      erreurs.push("latitude", "longitude");
+    }
+
+    return erreurs;
+  }
+
+  function initialiser(form) {
+    if (state.has(form)) return state.get(form);
+
+    const fields = Object.fromEntries(
+      ids.map(id => [id, form.querySelector("#" + id)])
+    );
+
+    if (ids.some(id => !fields[id])) {
+      throw new Error("Champs GPS incomplets.");
+    }
+
+    const note = document.createElement("p");
+    note.id = "zzzGpsMessageV1";
+    note.className = "zzz-gps-note-v1";
+    note.setAttribute("role", "alert");
+    note.hidden = true;
+
+    fields.longitude.insertAdjacentElement(
+      "afterend", note
+    );
+
+    const contexte = {
+      fields,
+      note,
+      pending: false,
+      revision: 0
+    };
+
+    function clear() {
+      contexte.revision++;
+
+      for (const id of ["latitude", "longitude"]) {
+        const el = fields[id];
+
+        if (el.classList.contains("zzz-gps-invalid-v1")) {
+          el.classList.remove("zzz-gps-invalid-v1");
+
+          if (el.getAttribute("aria-invalid") === "true") {
+            el.removeAttribute("aria-invalid");
+          }
+        }
+      }
+
+      note.hidden = true;
+      note.textContent = "";
+    }
+
+    for (const id of ids) {
+      fields[id].addEventListener("input", clear);
+      fields[id].addEventListener("change", clear);
+    }
+
+    form.addEventListener("reset", clear);
+
+    contexte.clear = clear;
+    state.set(form, contexte);
+
+    return contexte;
+  }
+
+  function afficher(ctx, texte, erreur) {
+    ctx.note.textContent = texte;
+    ctx.note.classList.toggle(
+      "zzz-gps-message-error-v1", erreur
+    );
+    ctx.note.hidden = false;
+  }
+
+  function signaler(ctx, erreurs, texte) {
+    for (const id of erreurs) {
+      ctx.fields[id].classList.add("zzz-gps-invalid-v1");
+      ctx.fields[id].setAttribute("aria-invalid", "true");
+    }
+
+    const first = ctx.fields[erreurs[0]];
+
+    first.insertAdjacentElement("afterend", ctx.note);
+    afficher(ctx, texte, true);
+
+    first.focus({preventScroll: true});
+    first.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+
+  async function geocoder(adresse, cp, ville) {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(), timeoutMs
+    );
+
+    try {
+      const url = new URL(endpoint);
+
+      url.searchParams.set(
+        "q", [adresse, cp, ville].join(" ")
+      );
+
+      url.searchParams.set("index", "address");
+      url.searchParams.set("limit", "5");
+
+      const response = await fetch(url.toString(), {
+        method: "GET",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error("Geocodage indisponible.");
+      }
+
+      const result = await response.json();
+
+      return selectionAdresse(
+        result.features, adresse, cp, ville
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  window.zzzVerifyAddressGpsV1 = async function (form) {
+    let ctx;
+
+    try {
+      ctx = initialiser(form);
+    } catch (e) {
+      window.alert(
+        "Impossible de vérifier les coordonnées GPS."
+      );
+      return false;
+    }
+
+    if (ctx.pending) return false;
+
+    const submit = form.querySelector(
+      'button[type="submit"], input[type="submit"]'
+    );
+
+    if (submit && submit.disabled) return false;
+
+    ctx.clear();
+
+    const valeurs = () => ids.map(
+      id => ctx.fields[id].value.trim()
+    );
+
+    const snapshot = valeurs();
+
+    const [adresse, cp, ville, latS, lonS] = snapshot;
+
+    const lat = Number(latS.replace(",", "."));
+    const lon = Number(lonS.replace(",", "."));
+
+    const invalides = [];
+
+    if (!latS || !Number.isFinite(lat) ||
+        Math.abs(lat) > 90) {
+      invalides.push("latitude");
+    }
+
+    if (!lonS || !Number.isFinite(lon) ||
+        Math.abs(lon) > 180) {
+      invalides.push("longitude");
+    }
+
+    if (invalides.length) {
+      signaler(
+        ctx, invalides,
+        "Veuillez vérifier vos coordonnées GPS."
+      );
+      return false;
+    }
+
+    // 🟢 Préserver les fiches historiques sans adresse
+    // et les contrôles d'adresse déjà en place.
+    if (!adresse || !cp || !ville) return true;
+
+    ctx.pending = true;
+    const revision = ctx.revision;
+
+    ctx.fields.longitude.insertAdjacentElement(
+      "afterend", ctx.note
+    );
+
+    afficher(
+      ctx,
+      "Vérification des coordonnées GPS en cours...",
+      false
+    );
+
+    try {
+      let reference = null;
+      let indisponible = false;
+
+      try {
+        reference = await geocoder(adresse, cp, ville);
+      } catch (e) {
+        indisponible = true;
+      }
+
+      // 🟢 Ne jamais valider d'anciennes valeurs
+      // si la saisie a changé pendant la recherche.
+      if (
+        revision !== ctx.revision ||
+        JSON.stringify(snapshot) !== JSON.stringify(valeurs())
+      ) {
+        afficher(
+          ctx,
+          "Les informations ont changé. Relancez l’envoi.",
+          false
+        );
+        return false;
+      }
+
+      if (!reference) {
+        const texte = indisponible
+          ? "Le service de vérification GPS est indisponible."
+          : "L’adresse n’a pas été retrouvée avec une précision suffisante.";
+
+        afficher(
+          ctx,
+          texte + " Vérifiez vos coordonnées GPS.",
+          false
+        );
+
+        return window.confirm(
+          texte + "\n\n" +
+          "Vérifiez vos coordonnées GPS avant de poursuivre.\n\n" +
+          "Souhaitez-vous envoyer la demande malgré " +
+          "l’absence de vérification automatique ?"
+        );
+      }
+
+      const erreurs = champsIncorrects(
+        lat, lon, reference
+      );
+
+      if (erreurs.length) {
+        signaler(ctx, erreurs, errorMessage);
+        return false;
+      }
+
+      afficher(
+        ctx,
+        "Les coordonnées GPS correspondent à l’adresse renseignée.",
+        false
+      );
+
+      return true;
+
+    } finally {
+      ctx.pending = false;
+    }
+  };
+})();
+
+</script>
 </body>
 </html>
